@@ -3,9 +3,13 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { RouteMetrics, RouteSnapshot } from "./route-view";
 import { RouteMark } from "./field/desk";
+import { AlongRoute } from "./conditions";
+import type { RouteConditions } from "./types";
 import { active, api, formatDistance, formatTime, formatTravelTime, message, type PlanningSource, type Route } from "./types";
 
 interface Plan {
+  provider?: string;
+  web_search?: boolean;
   title: string;
   routes: Route[];
   questions: string[];
@@ -85,7 +89,7 @@ async function readPlan(body: unknown, onProgress: (status: string) => void, sig
   return result;
 }
 
-function RouteCard({ route, draftId }: { route: Route; draftId: string | null }) {
+function RouteCard({ route, draftId, refresh, busy }: { route: Route; draftId: string | null; refresh?: () => void; busy: boolean }) {
   const plan = active(route);
   const snapshotUrl = draftId
     ? `/api/planner/drafts/${encodeURIComponent(draftId)}/routes/${encodeURIComponent(route.id)}/snapshot?version=${plan.number}`
@@ -113,6 +117,7 @@ function RouteCard({ route, draftId }: { route: Route; draftId: string | null })
         </p>}
       </li>)}
     </ol>
+    {draftId && <AlongRoute plan={plan} refresh={refresh} busy={busy} />}
   </article>;
 }
 
@@ -125,9 +130,23 @@ function PlanList({ heading, items, className = "" }: { heading: string; items: 
 }
 
 function PlanReply({ plan }: { plan: Plan }) {
+  const [routes, setRoutes] = useState(plan.routes);
+  const [refreshing, setRefreshing] = useState("");
+  const [refreshError, setRefreshError] = useState("");
   const [saved, setSaved] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  async function refresh(route: Route) {
+    if (saved || saving || refreshing || !plan.draft_id) return;
+    setRefreshing(route.id);
+    setRefreshError("");
+    try {
+      const conditions = await api<RouteConditions>(`/planner/drafts/${plan.draft_id}/routes/${route.id}/conditions`, "POST");
+      setRoutes(list => list.map(r => r.id === route.id ? { ...r, versions: [{ ...active(r), conditions }] } : r));
+    } catch (failure) { setRefreshError(message(failure)); }
+    finally { setRefreshing(""); }
+  }
 
   async function save() {
     if (!plan.draft_id || saving || saved) return;
@@ -148,8 +167,13 @@ function PlanReply({ plan }: { plan: Plan }) {
       <h2>{plan.routes.length || plan.transfers.length ? plan.title : "还需要确认一些信息"}</h2>
       {plan.example && <span className="agent-test">测试演练</span>}
     </div>
+    {plan.provider && <div className="agent-trace">{plan.provider} 规划 · {plan.web_search ? "公开资料 "+plan.sources.length+" 条" : "已关闭网页搜索"}
+      {routes.length > 0 && " · 高德算路 "+routes.length+" 条"}</div>}
     <PlanList heading="已考虑的条件" items={plan.requirements} />
-    {plan.routes.map(route => <RouteCard key={route.id} route={route} draftId={plan.draft_id} />)}
+    {routes.map(route => <RouteCard key={route.id} route={route} draftId={plan.draft_id}
+      refresh={saved || saving || (refreshing && refreshing !== route.id) ? undefined : () => refresh(route)}
+      busy={refreshing === route.id} />)}
+    {refreshError && <p className="agent-error" role="alert">{refreshError}</p>}
     <PlanList heading="转场安排" items={plan.transfers} />
     <PlanList heading="待核实" items={plan.notes} />
     {plan.sources.length > 0 && <details className="agent-details agent-sources">
@@ -164,7 +188,7 @@ function PlanReply({ plan }: { plan: Plan }) {
     {plan.draft_id && <div className="agent-save">
       {saved
         ? <a className="agent-secondary" href={`/workspace?project=${encodeURIComponent(saved)}`}>在运营台查看 →</a>
-        : <button className="agent-secondary" type="button" onClick={save} disabled={saving}>
+        : <button className="agent-secondary" type="button" onClick={save} disabled={saving || !!refreshing}>
           {saving ? "正在保存…" : "保存到运营台"}
         </button>}
       {error && <p className="agent-error" role="alert">{error}</p>}
@@ -178,6 +202,7 @@ export default function Home() {
   const [documentText, setDocumentText] = useState("");
   const [extracting, setExtracting] = useState(false);
   const [webSearch, setWebSearch] = useState(true);
+  const [services, setServices] = useState("正在读取规划服务配置…");
   const previewId = useRef(0);
   const [sample, setSample] = useState<string>();
   const [isExample, setExample] = useState(false);
@@ -195,8 +220,13 @@ export default function Home() {
     const controller = new AbortController();
     fetch("/api/planner/settings", { cache: "no-store", signal: controller.signal })
       .then(response => response.ok ? response.json() : null)
-      .then(data => { if (typeof data?.example === "string") setSample(data.example); })
-      .catch(() => {});
+      .then(data => {
+        if (!data) throw new Error();
+        if (typeof data.example === "string") setSample(data.example);
+        setServices((data.provider ? data.provider + " 决策" : "模型未配置") + " · " +
+          (data.amap ? "高德路线、天气与沿途换电站" : "高德未配置"));
+      })
+      .catch(() => { if (!controller.signal.aborted) setServices("暂未连接规划后端，请检查本机服务。"); });
     return () => {
       controller.abort();
       requestInFlight.current?.abort();
@@ -291,7 +321,7 @@ export default function Home() {
       </a>
       <nav aria-label="路书导航">
         {conversation.length > 0 && <button className="agent-text-button" type="button" onClick={reset} disabled={!!pending}>新对话</button>}
-        {!started && <a className="agent-nav-link" href="/demo.html" target="_blank" rel="noreferrer">免密钥演练</a>}
+        {!started && <a className="agent-nav-link" href="/demo.html" target="_blank" rel="noreferrer">模拟演练</a>}
         <a className="agent-nav-link" href="/workspace">运营台 <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
@@ -299,6 +329,7 @@ export default function Home() {
       {!started && <div className="agent-intro">
         <h1>规划一份路书</h1>
         <p>上传立项文档，或描述地点、时间和团队分工。</p>
+        <div className="agent-trace">{services}</div>
       </div>}
       {started && <div className="agent-conversation">
         {conversation.map((turn, index) => <div className="agent-exchange" key={index}>
@@ -367,7 +398,7 @@ export default function Home() {
         <div className="agent-compose-meta">
           <span>{file && !pending ? "开始规划后发送预览正文和需求，高德接收地点。" : ATTACHMENT_HELP}</span>
           <label className="agent-search-toggle"><input type="checkbox" checked={webSearch} disabled={!!pending}
-            onChange={event => setWebSearch(event.target.checked)}/>搜索公开资料</label>
+            onChange={event => setWebSearch(event.target.checked)}/>联网搜索公开资料</label>
           {sample && <button className="agent-text-button" type="button" disabled={!!pending} onClick={() => {
             setPrompt(sample); clearFile(); setError(""); setExample(true); input.current?.focus();
           }}>填入测试示例</button>}

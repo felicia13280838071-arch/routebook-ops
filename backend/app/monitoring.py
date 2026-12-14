@@ -7,7 +7,7 @@ from threading import Lock
 
 from fastapi import HTTPException
 
-from . import amap, workspace
+from . import along, amap, workspace
 from .config import get_settings
 from .operations import current, dated, incident_record
 
@@ -49,19 +49,6 @@ def toggle(project_id: str, enabled: bool):
     return workspace.view(state)
 
 
-def forecast_rows(plan: dict, forecasts: dict) -> list[dict]:
-    rows = []
-    for point in plan["points"]:
-        code = point["adcode"]
-        if code not in forecasts:
-            try:
-                forecasts[code] = amap.weather(code)
-            except amap.AmapError as error:
-                forecasts[code] = {"error": str(error), "area": "", "days": [], "reported_at": ""}
-        rows.append({"location": point["name"], **forecasts[code]})
-    return rows
-
-
 def traffic_row(plan: dict) -> str:
     if plan.get("travel_mode") == "walk":
         return "步行线路可查沿途天气，通行情况请向场地方核实。"
@@ -92,16 +79,20 @@ def traffic_row(plan: dict) -> str:
 
 def weather_events(state: dict, route: dict, rows: list[dict], checked_at: datetime):
     plan = current(route)
-    start = plan["segments"][0].get("starts_at")
-    if start:
-        depart = dated(start).astimezone(amap.CHINA_TIME)
-        if depart <= checked_at:
-            return
-        date = depart.date().isoformat()
-    else:
-        date = plan.get("depart_date")
-    if not date or date < checked_at.date().isoformat():
+    ends = [leg.get("ends_at") for leg in plan["segments"]]
+    if ends and all(ended and dated(ended) <= checked_at for ended in ends):
         return
+    by_day = {}
+    for index, row in enumerate(rows):
+        date = row.get("visit_date") if "visit_date" in row else along.visit_date(plan, index)
+        if date and date >= checked_at.astimezone(amap.CHINA_TIME).date().isoformat():
+            by_day.setdefault(date, []).append(row)
+    for date, daily in by_day.items():
+        record_weather(state, route, date, daily, checked_at)
+
+
+def record_weather(state: dict, route: dict, date: str, rows: list[dict], checked_at: datetime):
+    plan = current(route)
     items = []
     sources = []
     for row in rows:
@@ -121,7 +112,7 @@ def weather_events(state: dict, route: dict, rows: list[dict], checked_at: datet
     if not items:
         return
     marker = f"weather:{route['id']}:{plan['number']}:{date}"
-    description = f"{date} 出发日的行政区天气线索：{'、'.join(items)}。需核实具体路段路况和到达时段。"
+    description = f"{date} 沿途行政区天气线索 · {'、'.join(items)}。需核实具体路段路况和到达时段。"
     existing = next((event for event in state["events"] if event.get("marker") == marker), None)
     if existing:
         if existing["status"] != "已关闭":
@@ -154,13 +145,13 @@ def scan(project_id: str, scheduled: bool = False):
             if not has_future_window(snap, now):
                 return toggle(project_id, False)
         check_config()
-        forecasts = {}
+        conditions = along.observe([current(r) for r in snap["routes"]])
         observations = []
-        for route in snap["routes"]:
+        for route, data in zip(snap["routes"], conditions):
             plan = current(route)
             observations.append({
                 "route_id": route["id"], "number": plan["number"],
-                "forecasts": forecast_rows(plan, forecasts), "traffic": traffic_row(plan),
+                **data, "traffic": traffic_row(plan),
             })
         done_time = dated(amap.timestamp())
         with workspace.change(project_id) as state:

@@ -68,3 +68,14 @@ class TripIntent(BaseModel):
     verify: list[Note] = Field(default_factory=list, max_length=8)
     search_terms: list[Short] = Field(default_factory=list, max_length=3)
     open_ended: bool = False
+    swap_network: Literal["nio", "all"] = "all"
+
+
+class Decision(BaseModel):
+    route: int = Field(ge=1, le=6)
+    advice: Note
+    source_ids: list[int] = Field(default_factory=list, max_length=8)
+
+
+class DecisionSet(BaseModel):
+    decisions: list[Decision] = Field(max_length=6)

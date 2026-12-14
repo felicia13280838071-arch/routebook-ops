@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from starlette.concurrency import run_in_threadpool
 
-from . import amap, brief_reader, manuals, monitoring, operations, planner, workspace
+from . import along, amap, brief_reader, manuals, monitoring, operations, planner, workspace
 from .config import get_settings
 from .planner_models import MAX_FILE_MB, MAX_PLANNER_REQUEST_BYTES, PlannerInput
 from .schemas import (
@@ -66,7 +66,10 @@ def health():
 def planner_settings():
     settings = get_settings()
     return JSONResponse(
-        {"example": planner.EXAMPLE if settings.routebook_demo_mode else None},
+        {"example": planner.EXAMPLE if settings.routebook_demo_mode else None,
+         "provider": "Kimi" if settings.kimi_api_key.get_secret_value().strip() else (
+             "DeepSeek" if settings.deepseek_api_key.get_secret_value().strip() else None),
+         "amap": bool(settings.amap_web_service_key.get_secret_value().strip())},
         headers={"Cache-Control": "no-store"},
     )
 
@@ -123,6 +126,14 @@ def snapshot_response(state: dict, route_id: str, version: int | None) -> Respon
 @app.get("/api/planner/drafts/{draft_id}/routes/{route_id}/snapshot", response_class=Response)
 def draft_snapshot(draft_id: str, route_id: str, version: int | None = Query(None, ge=1)):
     return snapshot_response(workspace.read_draft(draft_id), route_id, version)
+
+
+@app.post("/api/planner/drafts/{draft_id}/routes/{route_id}/conditions")
+def refresh_draft(draft_id: str, route_id: str):
+    plan = operations.current(workspace.get_route(workspace.read_draft(draft_id), route_id))
+    data = along.observe([plan])[0]
+    workspace.update_draft_conditions(draft_id, route_id, data)
+    return data
 
 
 @app.post("/api/planner/drafts/{draft_id}/save")

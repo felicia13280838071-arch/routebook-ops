@@ -47,6 +47,9 @@ export interface Segment {
 }
 
 export interface Revision {
+  conditions?: RouteConditions;
+  swap_network?: "nio" | "all";
+  advice?: { provider: string; text: string; checked_at: string; sources: PlanningSource[] };
   number: number;
   title: string;
   destination: string;
@@ -139,6 +142,9 @@ interface ForecastDay {
 }
 
 export interface Forecast {
+  visit_date?: string | null;
+  live?: { city: string; weather: string; temperature: string; winddirection: string; windpower: string; reporttime: string } | null;
+  live_error?: string;
   location?: string;
   area: string;
   reported_at: string;
@@ -146,7 +152,15 @@ export interface Forecast {
   error?: string;
 }
 
-export interface Observation extends Partial<Forecast> {
+export interface RouteConditions {
+  checked_at: string;
+  forecasts: Forecast[];
+  stations: (Place & {nio: boolean; offset_m: number; along_m: number})[];
+  station_samples: number;
+  station_warning: string;
+}
+
+export interface Observation extends Partial<Forecast>, Partial<RouteConditions> {
   route_id: string;
   number: number;
   forecasts?: Forecast[];
@@ -176,6 +190,14 @@ export type Surface = "route" | "field" | "monitor" | "knowledge" | "history";
 
 export function active(route: Route) {
   return route.versions[route.versions.length - 1];
+}
+
+export function latestConditions(plan: Revision, now?: Observation): RouteConditions | undefined {
+  if (now?.number === plan.number && now.checked_at && now.stations && now.forecasts) {
+    return {checked_at: now.checked_at, forecasts: now.forecasts, stations: now.stations,
+      station_warning: now.station_warning || "", station_samples: now.station_samples ?? 0};
+  }
+  return plan.conditions;
 }
 
 export const shortTime = new Intl.DateTimeFormat("zh-CN", {

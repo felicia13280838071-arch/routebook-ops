@@ -14,6 +14,11 @@
 .rb-header>div,.rb-demo main{max-width:1232px;width:calc(100% - 96px);margin:auto}
 .rb-header>div,.rb-project,.rb-project-line,.rb-line,.rb-bar,.rb-demo footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .rb-header>div{min-height:72px}
+.rb-live-link{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;border-radius:13px;background:#e4efdf;padding:14px 18px}
+.rb-live-link p{font-size:13px;line-height:1.55;color:#486655;margin:3px 0 0}
+.rb-live-link .rb-tools{font-size:13px;gap:16px}
+.rb-live-link a.rb-full-link{color:#fff;background:#193e34;border-radius:8px;padding:8px 14px;text-decoration:none;font-weight:620}
+.rb-live-link a.rb-full-link:hover{background:#296451}
 .rb-wordmark,.rb-head-links,.rb-tools,.rb-bar-tabs,.rb-stats,.rb-project nav,.rb .rb-btn,.rb .rb-cta,.rb-kicker{display:flex;align-items:center;gap:10px}
 .rb-wordmark{font:750 21px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.9px}
 .rb-wordmark b{margin-left:-6px;color:#578470;font-weight:540}

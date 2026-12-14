@@ -24,7 +24,9 @@ bash scripts/start.sh --demo
 
 Open [the planner](http://127.0.0.1:3005/) or [the workspace](http://127.0.0.1:3005/workspace). Only the preset example and seeded projects use simulated planning data. Stop with Ctrl+C.
 
-To plan real routes, set `AMAP_WEB_SERVICE_KEY` plus `KIMI_API_KEY` or `DEEPSEEK_API_KEY` in `.env`, then run `bash scripts/start.sh`. DeepSeek takes precedence if both keys are present. Provider usage may be billed.
+To plan real routes, set `AMAP_WEB_SERVICE_KEY` plus `KIMI_API_KEY` or `DEEPSEEK_API_KEY` in `.env`, then run `bash scripts/start.sh`. Kimi takes precedence if both keys are present. Provider usage may be billed.
+
+The model prepares the search and reviews the mapped routes with the available evidence. Amap supplies current district weather and forecasts for each stop. Driving routes include sampled battery swap locations within 5 km of the road trace. Check access, detours and inventory with the operator. Refresh the data in the draft or workspace. Earlier AI advice retains its original timestamp.
 
 - The planner accepts text, DOCX or text-based PDF up to 10 MB. Review the extracted text locally before submitting it to the model. Disabling public search still sends the request to the model and location queries to Amap.
 - Up to six driving or walking routes per request, each with two to eight stops, within Amap coverage. The full app uses Amap geometry, distance, time estimates and available toll data.

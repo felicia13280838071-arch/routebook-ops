@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
-from . import amap, manuals, workspace
+from . import along, amap, manuals, workspace
 from .itinerary import geo_legs, route_revision
 from .planner_models import LineIntent, StopIntent
 from .schemas import (
@@ -73,6 +73,7 @@ def calculate_plan(body: PlanInput) -> dict:
 
 def create_plan(body: PlanInput) -> dict:
     plan = calculate_plan(body)
+    plan["conditions"] = along.observe([plan])[0]
     state = project_state(
         body.name, body.points[-1].address or body.points[-1].name,
         [project_route("A线", body.group, plan)],
@@ -124,6 +125,8 @@ def replace_plan(project_id: str, route_id: str, body: ReplanInput):
     except amap.AmapError as error:
         amap_failure(error)
     plan["transfer"] = body.transfer.strip()
+    plan["swap_network"] = current(original).get("swap_network", "all")
+    plan["conditions"] = along.observe([plan])[0]
     with workspace.change(project_id) as state:
         route = workspace.get_route(state, route_id)
         check_revision(route, body.version)

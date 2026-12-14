@@ -1,4 +1,4 @@
-import { active, formatDistance, formatTime, formatTravelTime, localInputTime, type Project, type Route } from "../types";
+import { active, formatDistance, formatTime, formatTravelTime, latestConditions, localInputTime, type Project, type Route } from "../types";
 
 export type Scenario = "drive" | "film" | "visit" | "custom";
 export type Task = { title: string; owner: string; done: boolean };
@@ -99,6 +99,7 @@ export function brief(project: Project, route: Route, board: FieldBoard, now = n
   const risks = routeRisks(project, route);
   const ctx = project.planning_context;
   const watch = project.monitor.observations.find(o => o.route_id === route.id && o.number === plan.number);
+  const conditions = latestConditions(plan, watch);
   const sections: string[][] = [
     [`${project.demo ? "【模拟演练】" : ""}${project.name} · ${route.label} ${route.group} · V${plan.number}`,
      plan.window + " ｜ " + plan.data_source, plan.waypoints.join(" → "),
@@ -109,6 +110,16 @@ export function brief(project: Project, route: Route, board: FieldBoard, now = n
       formatDistance(s.distance_m), formatTravelTime(s.duration_s), s.detail,
       s.stay_minutes ? "停留 " + s.stay_minutes + " 分钟" : "",
     ].filter(Boolean).join(" · ")), plan.transfer || ""],
+    ["沿途天气 · 高德行政区实况与预报", ...(conditions?.forecasts || []).map(f => {
+      const day = f.days.find(d => d.date === f.visit_date);
+      return [f.location, f.live ? f.live.reporttime + " " + f.live.weather + " " + f.live.temperature + "°C" : "实况待核实",
+        day ? day.date + " " + day.day + " / " + day.night + " " + day.low + " 至 " + day.high + "°C" : "行程日预报待核实"].join(" · ");
+    })],
+    ["换电站候选 · 出发前核实可达性与库存", ...(conditions && plan.travel_mode !== "walk" ? [
+      "高德查询 " + formatTime(conditions.checked_at), conditions.station_warning,
+      ...conditions.stations.map(s => [s.name, s.address, "距轨迹约 " + formatDistance(s.offset_m)].filter(Boolean).join(" · ")),
+      !conditions.stations.length ? "本次采样没有匹配的候选站，请复核。" : "",
+    ] : [])],
     ["现场分工", ...board.tasks.map(t => `${t.done ? "✓" : "□"} ${t.owner} · ${t.title}`)],
     ["风险与核实", ...risks.map(e => `! ${e.title} · ${e.owner} · ${e.source} · ${e.status}`),
      !risks.length ? "暂无匹配的未处理事件，出发前仍需核实道路与场地。" : "",

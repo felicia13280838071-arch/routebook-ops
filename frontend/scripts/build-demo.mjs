@@ -9,6 +9,7 @@ const data = await Promise.all(images.map(async name => {
   return [path, "data:image/jpeg;base64," + (await readFile("public" + path)).toString("base64")];
 }));
 const js = await build({
+  absWorkingDir: process.cwd(),
   entryPoints: ["app/field/demo.tsx"], bundle: true, format: "iife", jsx: "automatic",
   target: "es2020", minify: true, legalComments: "inline", write: false,
   define: { "process.env.NODE_ENV": '"production"' },

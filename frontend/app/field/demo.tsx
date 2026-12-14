@@ -6,6 +6,8 @@ import { applyBackup, buildProject, cases, simulate } from "./demo-data";
 import { profiles } from "./model";
 
 const repository = "https://github.com/felicia13280838071-arch/routebook-ops";
+const plannerUrl = ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? "/" : "http://127.0.0.1:3005/";
 
 function Demo() {
   const [projects, setProjects] = useState(() => cases.map(buildProject));
@@ -56,6 +58,15 @@ function Demo() {
       </div>
     </div></header>
     <main>
+      <section className="rb-live-link" aria-label="使用真实路线规划">
+        <div><strong>要规划自己的路线？</strong>
+          <p>本机完整版支持文档上传、Kimi 决策与搜索、高德算路、换电站和途经点天气。下方为模拟演练。</p>
+        </div>
+        <div className="rb-tools">
+          <a href={repository+"#quickstart"} target="_blank" rel="noreferrer">安装说明</a>
+          <a className="rb-full-link" href={plannerUrl} target="_blank" rel="noreferrer">打开本机完整版 ↗</a>
+        </div>
+      </section>
       <div className="rb-project">
         <div><div className="rb-brow">FIELD OPERATIONS <b>/</b> {c.region}</div><h2>{project.name}</h2></div>
         <nav aria-label="演练场景">{cases.map((item,i) => <button key={item.key} aria-pressed={index === i}

@@ -1,0 +1,19 @@
+.way-data{min-width:0;margin:14px 0 8px;padding:14px;border:1px solid #d8e5dc;background:#fff;border-radius:12px;line-height:1.6;font-size:14px;color:#213c32;overflow-wrap:anywhere;container-type:inline-size}
+.way-data .way-decision{background:#eff5e9;border-radius:10px;padding:14px;margin-bottom:14px}
+.way-decision p,.way-data p{margin:6px 0;font-size:14px;line-height:1.7}
+.way-decision a,.way-data span{display:block}
+.way-data small,.way-data span{color:#54685d;font-size:12px;font-weight:400}
+.way-data .way-heading,.way-top{display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;font-weight:680}
+.way-data .way-heading{margin-top:14px;padding-bottom:6px;font-size:14px}
+.way-heading label{display:inline-flex;align-items:center;font-size:13px;font-weight:500;gap:5px;margin:0 0 0 auto}
+.way-heading input{width:auto;margin:0;accent-color:#175b45}
+.way-data .way-warn{color:#97410e}
+.way-data button,.way-data a,.way-data summary{cursor:pointer;background:none;padding:3px 0;border:0;color:#126044;font:inherit;font-size:13px;font-weight:600;text-decoration:none}
+.way-data button:hover,.way-data a:hover{text-decoration:underline}
+.way-data button:disabled{opacity:.55}
+.way-top button{margin-left:auto}
+.way-weather,.way-station{padding:10px 0;border-top:1px solid #e1eae4;display:grid;gap:10px;align-items:start;grid-template-columns:1fr 1fr 1.1fr;font-size:13px}
+.way-station{grid-template-columns:1fr auto;align-items:center}
+.way-weather details{margin:0}
+.way-weather summary{padding:0}
+@container (max-width:530px){.way-weather{grid-template-columns:1fr;gap:3px}.way-weather span{display:inline-block;margin-right:6px}.way-weather div>*+span{margin-left:6px}.way-weather details span{display:block}}

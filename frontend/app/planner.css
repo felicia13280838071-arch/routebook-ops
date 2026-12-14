@@ -45,6 +45,8 @@
   padding: clamp(82px, 17vh, 185px) 0 40px;
 }
 .agent-intro { margin-bottom: 32px; text-align: center; }
+.agent-trace { font-size: .82rem; color: #376355; line-height: 1.6; }
+.agent-intro .agent-trace { margin-top: 10px; }
 .agent-intro h1 {
   color: #172f2a;
   font-size: clamp(2.2rem, 5.8vw, 3.55rem);

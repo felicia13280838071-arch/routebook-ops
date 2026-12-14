@@ -1,4 +1,5 @@
 "use client";
+import { AlongRoute } from "../conditions";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type DialogState, ProjectDialog } from "../dialogs";
@@ -164,8 +165,13 @@ export default function Home() {
             project={project} route={route} busy={busy}
             goMonitor={() => { setError(""); setSurface("monitor"); }}
             replan={project.demo ? undefined : () => open({ kind: "replan", route })}
-            snapshot={active(route).shape.length > 1 ? <RouteSnapshot plan={active(route)} demo={project.demo}
-              src={`/api/projects/${encodeURIComponent(project.id)}/routes/${encodeURIComponent(route.id)}/snapshot?version=${active(route).number}`} /> : undefined}
+            snapshot={<>
+              {active(route).shape.length > 1 && <RouteSnapshot plan={active(route)} demo={project.demo}
+                src={`/api/projects/${encodeURIComponent(project.id)}/routes/${encodeURIComponent(route.id)}/snapshot?version=${active(route).number}`} />}
+              {!project.demo && <AlongRoute plan={active(route)} busy={busy}
+                observation={project.monitor.observations.find(o => o.route_id === route.id && o.number === active(route).number)}
+                refresh={() => mutate("/projects/" + project.id + "/scan", "POST", undefined, "已更新本项目沿途信息")} />}
+            </>}
             save={board => mutate(`/projects/${project.id}/routes/${route.id}/field`, "PUT",
               { ...board, version: active(route).number }, "执行单已保存")} />
           : <RouteView key={route.id} project={project} route={route}

@@ -4,9 +4,11 @@ import json
 import re
 from datetime import datetime
 from heapq import heappop, heappush
+from http.client import HTTPException
 from os import environ
 from pathlib import Path
 from ssl import create_default_context, get_default_verify_paths
+from time import sleep
 from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPSHandler, HTTPRedirectHandler, build_opener
@@ -55,12 +57,17 @@ def open_amap(path: str, params: dict):
     return https_opener().open(f"{AMAP_URL}{path}?{query}", timeout=9)
 
 
-def request(path: str, params: dict) -> dict:
+def request(path: str, params: dict, *, retry=True) -> dict:
     try:
         with open_amap(path, {**params, "output": "JSON"}) as response:
             payload = json.loads(response.read(8_000_000))
-    except (URLError, OSError, ValueError):
+    except (URLError, OSError, ValueError, HTTPException):
         raise AmapError("暂时无法获取高德数据，请检查连接后重试。") from None
+    if isinstance(payload, dict) and str(payload.get("infocode")) in {"10015", "10019", "10020", "10021"}:
+        if retry:
+            sleep(1.25)
+            return request(path, params, retry=False)
+        raise AmapError("高德暂时限制了查询频率，请稍后刷新。")
     return require_success(payload)
 
 
@@ -103,9 +110,32 @@ def search_places(keywords: str, region: str) -> list[dict]:
     if region:
         params["region"] = region
         params["city_limit"] = "true"
-    payload = request("/v5/place/text", params)
+    return place_rows(request("/v5/place/text", params))
+
+
+def swap_stations(lng: float, lat: float, radius: int, nio: bool) -> list[dict]:
+    places = place_rows(request("/v5/place/around", {
+        "keywords": "蔚来换电站" if nio else "换电站", "location": f"{lng:.6f},{lat:.6f}",
+        "radius": radius, "page_size": 25,
+    }))
+    matches = []
+    for item in places:
+        name = item["name"]
+        is_nio = "蔚来" in name or "NIO" in name.upper()
+        if nio and not is_nio:
+            continue
+        if ("换电站" in name or (is_nio and "换电" in name)) and not re.search(
+            r"电动自行车|电瓶车|两轮|电摩|换电柜|换电站.*(停车场|出入口|卫生间)$", name
+        ):
+            matches.append({**item, "nio": is_nio})
+    return matches
+
+
+def place_rows(payload: dict) -> list[dict]:
     places = []
     for poi in payload.get("pois") or []:
+        if not isinstance(poi, dict):
+            continue
         point = coordinate(poi.get("location"))
         if point is None or not string(poi.get("id")) or not string(poi.get("name")):
             continue
@@ -268,7 +298,7 @@ def static_snapshot(shape: list[list[float]], points: list[dict]) -> tuple[bytes
         with open_amap("/v3/staticmap", params) as response:
             media_type = response.headers.get_content_type()
             data = response.read(max_bytes + 1)
-    except (URLError, OSError, ValueError):
+    except (URLError, OSError, ValueError, HTTPException):
         raise AmapError("暂时无法获取高德路线快照。") from None
     signatures = {"image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8\xff"}
     signature = signatures.get(media_type)
@@ -282,12 +312,24 @@ def static_snapshot(shape: list[list[float]], points: list[dict]) -> tuple[bytes
     raise AmapError("高德未返回可用的路线快照。")
 
 
+def current_weather(adcode: str) -> dict:
+    if not re.fullmatch(r"\d{6}", adcode):
+        raise AmapError("地点缺少行政区编码，实况待核实。")
+    groups = request("/v3/weather/weatherInfo", {"city": adcode, "extensions": "base"}).get("lives")
+    if not groups or not isinstance(groups[0], dict):
+        raise AmapError("高德未返回该行政区的天气实况。")
+    row = groups[0]
+    return {key: string(row.get(key)) for key in (
+        "city", "weather", "temperature", "winddirection", "windpower", "reporttime"
+    )}
+
+
 def weather(adcode: str) -> dict:
     if not re.fullmatch(r"\d{6}", adcode):
         raise AmapError("地点缺少行政区编码，天气待核实。")
     forecasts = request("/v3/weather/weatherInfo", {"city": adcode, "extensions": "all"})
     groups = forecasts.get("forecasts") or []
-    if not groups or not groups[0].get("casts"):
+    if not groups or not isinstance(groups[0], dict) or not groups[0].get("casts"):
         raise AmapError("高德未返回该行政区的预报。")
     forecast = groups[0]
     return {
@@ -301,6 +343,6 @@ def weather(adcode: str) -> dict:
                 "high": row.get("daytemp", ""),
                 "low": row.get("nighttemp", ""),
             }
-            for row in forecast["casts"][:4]
+            for row in forecast["casts"][:4] if isinstance(row, dict)
         ],
     }

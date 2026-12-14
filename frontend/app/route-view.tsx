@@ -1,4 +1,5 @@
 "use client";
+import { AlongRoute } from "./conditions";
 
 import { useEffect, useRef, useState } from "react";
 import { active, formatDistance, formatTime, formatTravelTime, type Forecast, type Observation, type Project, type Revision, type Route, type Scenery } from "./types";
@@ -116,13 +117,15 @@ export function WatchCard({ observation, demo }: { observation?: Observation; de
     reported_at: observation.reported_at || "",
     error: observation.error,
   }] : []);
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(!demo);
   const visible = forecasts.slice(showAll ? 0 : -1);
   return <div className="watch-block">
     <p className="body-copy">{observation?.traffic || "该版本尚无路况记录。"}</p>
     {visible.map((forecast: Forecast, index) => <div className="forecast" key={index}>
       <div className="forecast-head"><strong>{forecast.location || forecast.area}</strong>
         <span>{demo ? "演练快照" : "行政区预报"}</span></div>
+      {forecast.live && <p className="muted">实况 {forecast.live.weather} {forecast.live.temperature}°C · {forecast.live.reporttime}</p>}
+      {forecast.live_error && <p className="muted">{forecast.live_error}</p>}
       {forecast.error ? <p className="muted">{forecast.error}</p> : <>
         {!demo && forecast.area && <p className="muted">覆盖区域 {forecast.area}</p>}
         {forecast.days.map(day => <div className="forecast-line" key={day.date}>
@@ -177,6 +180,7 @@ export function RouteView({ project, route, goMonitor, replan, addPhoto }: {
           {!project.demo && <button className="button secondary small" onClick={replan}>调整路线</button>}
         </div>
         <RouteSnapshot plan={plan} src={snapshotUrl} demo={project.demo} />
+        {!project.demo && <AlongRoute plan={plan} observation={observation} />}
         <ol className="waypoints" aria-label="路线途经点">
           {plan.waypoints.map((name, index) => <li key={index}><i />{name}</li>)}
         </ol>
@@ -202,7 +206,8 @@ export function RouteView({ project, route, goMonitor, replan, addPhoto }: {
           <button className="text-button" onClick={goMonitor}>查看监测</button>
         </div>
         {warnings.map(event => <p className="risk-note" key={event.id}>{event.title} · {event.status}</p>)}
-        <WatchCard observation={observation} demo={project.demo} />
+        {project.demo || !plan.conditions ? <WatchCard observation={observation} demo={project.demo} />
+          : <p className="body-copy">{observation?.traffic || "在风险监测中立即查询最新路况。"}</p>}
         {route.alternative && <div className="standby">
           <span className="pill neutral">备选场地</span><strong>{route.alternative.title}</strong>
           <p className="muted">{route.alternative.conditions}</p>

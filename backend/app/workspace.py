@@ -96,6 +96,17 @@ def read_draft(draft_id: str) -> dict:
         return json.loads(get_draft(db, draft_id)[0])
 
 
+def update_draft_conditions(draft_id: str, route_id: str, data: dict):
+    with closing(connection()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        row = get_draft(db, draft_id)
+        if row[1]:
+            raise HTTPException(409, "草稿已保存，请在运营台刷新监测。")
+        state = json.loads(row[0])
+        get_route(state, route_id)["versions"][-1]["conditions"] = data
+        db.execute("UPDATE planner_drafts SET state = ? WHERE id = ?", (encode(state), draft_id))
+
+
 def save_draft(draft_id: str) -> dict:
     with closing(connection()) as db, db:
         db.execute("BEGIN IMMEDIATE")

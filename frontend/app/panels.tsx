@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { WatchCard } from "./route-view";
+import { AlongRoute } from "./conditions";
 import { active, api, formatTime, message, type Incident, type ManualResult, type Project, type Route } from "./types";
 
 export type DialogKind = "plan" | "replan" | "incident" | "take" | "close" | "alternative" | "spare" | "vehicle" | "report" | "manual" | "photo";
@@ -16,7 +17,7 @@ export function MonitorView({ project, open, request, busy }: {
   return <>
     <section className="panel monitor-top">
       <div className="panel-title"><div><h2>路线监测</h2>
-        <p>{project.demo ? "演练数据 · 这里的路况与预报均为模拟" : "高德行政区预报与复算路况"}</p></div>
+        <p>{project.demo ? "演练数据 · 这里的路况与预报均为模拟" : "高德天气实况与预报、沿线换电站及复算路况"}</p></div>
         <div className="actions">
           {!project.demo && <>
             <button className="button secondary" disabled={busy} onClick={() => request(
@@ -38,9 +39,12 @@ export function MonitorView({ project, open, request, busy }: {
       </p>}
       <div className="watch-grid">{project.routes.map(route => {
         const plan = active(route);
+        const obs = watch.observations.find(o => o.route_id === route.id && o.number === plan.number);
         return <article key={route.id}>
           <div className="line"><span className="pill neutral">{route.label}</span><h3>{plan.title}</h3></div>
-          <WatchCard demo={project.demo} observation={watch.observations.find(obs => obs.route_id === route.id && obs.number === plan.number)} />
+          {project.demo || (!plan.conditions && !obs?.checked_at) ? <WatchCard demo={project.demo} observation={obs} />
+            : <><p className="body-copy">{obs?.traffic || "立即查询可更新路况。"}</p>
+              <AlongRoute plan={plan} observation={obs} /></>}
         </article>;
       })}</div>
     </section>
