@@ -28,6 +28,8 @@ To plan real routes, set `AMAP_WEB_SERVICE_KEY` plus `KIMI_API_KEY` or `DEEPSEEK
 
 The model prepares the search and reviews the mapped routes with the available evidence. Amap supplies current district weather and forecasts for each stop. Driving routes include sampled battery swap locations within 5 km of the road trace. Check access, detours and inventory with the operator. Refresh the data in the draft or workspace. Earlier AI advice retains its original timestamp.
 
+Ask for alternative itineraries to compare them separately from parallel crews. Open the decision book from the planning result or workspace to compare overview maps, daily travel times, dated forecasts, venue constraints and contingency plans. Download the reviewed version as editable Word. This local feature requests additional map snapshots and reuses the last weather and station observations. Review names, ticket quotes and sources before sharing.
+
 - The planner accepts text, DOCX or text-based PDF up to 10 MB. Review the extracted text locally before submitting it to the model. Disabling public search still sends the request to the model and location queries to Amap.
 - Up to six driving or walking routes per request, each with two to eight stops, within Amap coverage. The full app uses Amap geometry, distance, time estimates and available toll data.
 - The workspace keeps route versions, crew tasks, observations, incident notes and local manual excerpts in SQLite. Bookable, matching quotes are entered by hand. No live booking integration.

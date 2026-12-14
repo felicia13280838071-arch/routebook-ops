@@ -152,7 +152,10 @@ export default function Home() {
           <div><div className="breadcrumb">{project.region} <b>/</b> {views.find(view => view.id === surface)?.name}</div>
             <div className="heading-line"><h1>{project.name}</h1>{project.demo && <span className="pill teal">演练项目</span>}</div>
           </div>
-          <a className="button primary" href="/">对话规划</a>
+          <div style={{display:"flex", flexWrap:"wrap", gap:8}}>
+            <a className="button" href={`/book?project=${encodeURIComponent(project.id)}`} target="_blank" rel="noreferrer">决策与执行路书 ↗</a>
+            <a className="button primary" href="/">对话规划</a>
+          </div>
         </header>
         {error && !dialog && <p className="form-error global-error" role="alert">{error}</p>}
         {(surface === "route" || surface === "field") && <>

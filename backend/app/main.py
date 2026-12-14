@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from starlette.concurrency import run_in_threadpool
 
-from . import along, amap, brief_reader, manuals, monitoring, operations, planner, workspace
+from . import along, amap, book, brief_reader, manuals, monitoring, operations, planner, workspace
 from .config import get_settings
 from .planner_models import MAX_FILE_MB, MAX_PLANNER_REQUEST_BYTES, PlannerInput
 from .schemas import (
@@ -134,6 +134,16 @@ def refresh_draft(draft_id: str, route_id: str):
     data = along.observe([plan])[0]
     workspace.update_draft_conditions(draft_id, route_id, data)
     return data
+
+
+@app.post("/api/planner/drafts/{draft_id}/book")
+def draft_book(draft_id: str):
+    return book.package(workspace.read_draft(draft_id))
+
+
+@app.post("/api/projects/{project_id}/book")
+def project_book(project_id: str):
+    return book.package(workspace.read(project_id))
 
 
 @app.post("/api/planner/drafts/{draft_id}/save")

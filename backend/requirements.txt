@@ -2,3 +2,5 @@ fastapi
 uvicorn
 pydantic-settings
 pypdf
+python-docx
+Pillow

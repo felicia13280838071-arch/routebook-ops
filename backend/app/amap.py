@@ -267,10 +267,14 @@ def snapshot_shape(shape: list[list[float]], limit: int = 96) -> list[list[float
     return [shape[index] for index in sorted(kept)]
 
 
-def static_snapshot(shape: list[list[float]], points: list[dict]) -> tuple[bytes, str]:
+def static_snapshot(shape: list[list[float]], points: list[dict], *, tracks=None) -> tuple[bytes, str]:
     if len(shape) < 2:
         raise AmapError("该路线缺少可用的地图轨迹。")
-    line = ";".join(f"{lng:.6f},{lat:.6f}" for lng, lat in snapshot_shape(shape))
+    tracks = tracks or [shape]
+    # Separate paths prevent spurious straight lines across overnight transfers.
+    paths = "|".join("6,0x157c72,1,,:" + ";".join(
+        f"{lng:.6f},{lat:.6f}" for lng, lat in snapshot_shape(track, max(12, 96 // len(tracks)))
+    ) for track in tracks)
     stops = [coords(place) for place in points]
     if len(stops) < 2:
         stops = [f"{lng:.6f},{lat:.6f}" for lng, lat in (shape[0], shape[-1])]
@@ -290,7 +294,7 @@ def static_snapshot(shape: list[list[float]], points: list[dict]) -> tuple[bytes
         markers.append(f"mid,{color},{label}:{stop}")
     params = {
         "size": "960*480",
-        "paths": "6,0x157c72,1,,:" + line,
+        "paths": paths,
         "markers": "|".join(markers),
     }
     max_bytes = 3 * 1024 * 1024

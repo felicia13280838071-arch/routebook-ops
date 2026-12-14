@@ -1,0 +1,49 @@
+.book-shell {min-height:100vh; background:#f2f5f4; padding-bottom:80px}
+.book-toolbar {position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:10px; background:white; border-bottom:1px solid var(--line); padding:12px max(4vw,16px)}
+.book-toolbar a {margin-right:auto; font-size:18px; font-weight:700; text-decoration:none}
+.book-status {margin:7vh auto; text-align:center; color:var(--muted); padding:16px}
+.book-status[role=alert] {color:var(--amber)}
+.book-spread {display:grid; max-width:1190px; padding:0 3vw; margin:32px auto; grid-template-columns:210px minmax(0,1fr); gap:24px}
+.book-spread nav {position:sticky; top:96px; align-self:start; display:grid; max-height:78vh; overflow:auto; gap:12px; padding:15px 4px}
+.book-spread nav a {font-size:14px; text-decoration:none; color:var(--muted)}
+.book-spread nav a:hover {color:var(--teal); text-decoration:underline}
+.book-spread nav small {color:var(--muted); line-height:1.72; margin-top:12px; border-top:1px solid var(--line); padding-top:18px}
+.book-spread article {background:#fff; padding:clamp(20px,4.5vw,60px); border:1px solid #dce5e2; border-radius:6px; overflow-wrap:anywhere; box-shadow:0 4px 14px #22463e06}
+.book-spread h1 {font-size:clamp(24px,3vw,33px); line-height:1.38}
+.book-spread h2 {color:var(--teal-dark); font-size:22px; margin:20px 0 14px; white-space:pre-line}
+.book-spread h3 {margin:22px 0 10px}
+.book-spread section {scroll-margin-top:98px}
+.book-spread section + section {margin-top:36px; border-top:1px solid var(--line); padding-top:8px}
+.book-spread p {margin:10px 0; line-height:1.8; white-space:pre-line}
+.book-spread .book-note {font-size:13px; color:var(--muted)}
+.book-lead {font-weight:600; color:#064e44; border-left:3px solid var(--teal); padding:10px 16px; background:#eef7f4}
+.book-pair {display:flex; flex-wrap:wrap; gap:12px; margin:24px 0 14px}
+.book-pair figure {margin:0; min-width:min(240px,100%); flex:1}
+.book-pair button {border:1px solid var(--line); width:100%; padding:0; display:block; background:#fff; cursor:zoom-in}
+.book-pair img {width:100%; display:block; object-fit:contain; max-height:340px}
+.book-pair figcaption {text-align:center; color:var(--teal-dark); font-weight:600; font-size:13px; margin-top:6px}
+.book-table {overflow-x:auto; margin:14px 0}
+.book-table table {width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px}
+.book-table td,.book-table th {border:1px solid #d6e2e0; padding:10px; text-align:left; vertical-align:middle; white-space:pre-line}
+.book-table th {background:#f4f7f7}
+.book-table thead th {color:var(--teal-dark); background:#e3f0ed}
+.book-shell dialog {max-width:96vw; border:none; border-radius:8px; padding:14px}
+.book-shell dialog::backdrop {background:#122f29b0}
+.book-shell dialog img {width:100%; max-height:78vh; object-fit:contain; display:block; margin-bottom:10px}
+@media(max-width:880px){
+  .book-spread {display:block; padding:0; margin:0}
+  .book-spread nav {position:static; display:flex; padding:12px 16px; gap:18px; white-space:nowrap; align-items:center}
+  .book-spread nav strong,.book-spread nav small {display:none}
+  .book-table td,.book-table th {padding:6px; font-size:13px}
+  .book-table table:has(th:nth-child(4)) {min-width:515px}
+  .book-spread article {border-radius:0; padding:20px 15px}
+  .book-toolbar {gap:6px}
+  .book-toolbar a {font-size:16px}
+  .book-toolbar .button {font-size:13px; padding:7px 9px}
+}
+@media print {
+  .book-shell,.book-spread article {background:white; padding:0; border:none; box-shadow:none}
+  .book-spread {display:block; margin:0; padding:0}
+  .book-toolbar,.book-spread nav {display:none}
+  .book-pair,tr {break-inside:avoid}
+}

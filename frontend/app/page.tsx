@@ -170,6 +170,12 @@ function PlanReply({ plan }: { plan: Plan }) {
     {plan.provider && <div className="agent-trace">{plan.provider} 规划 · {plan.web_search ? "公开资料 "+plan.sources.length+" 条" : "已关闭网页搜索"}
       {routes.length > 0 && " · 高德算路 "+routes.length+" 条"}</div>}
     <PlanList heading="已考虑的条件" items={plan.requirements} />
+    {plan.draft_id && <div className="agent-save">
+      <a className="agent-submit" target="_blank" rel="noreferrer"
+        href={`/book?${saved ? "project=" + encodeURIComponent(saved) : "draft=" + encodeURIComponent(plan.draft_id)}`}>
+        {routes.length > 1 ? "路线比选与执行路书" : "决策依据与执行路书"} ↗
+      </a>
+    </div>}
     {routes.map(route => <RouteCard key={route.id} route={route} draftId={plan.draft_id}
       refresh={saved || saving || (refreshing && refreshing !== route.id) ? undefined : () => refresh(route)}
       busy={refreshing === route.id} />)}

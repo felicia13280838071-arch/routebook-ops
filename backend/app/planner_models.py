@@ -49,6 +49,21 @@ class StopIntent(BaseModel):
     stay_minutes: int | None = Field(default=None, ge=0, le=720)
 
 
+class Venue(BaseModel):
+    name: Short
+    positioning: str = Field(default="", max_length=180)
+    facilities: str = Field(default="", max_length=240)
+    ticket: str = Field(default="", max_length=120)
+    hours: str = Field(default="", max_length=120)
+
+
+class Campaign(BaseModel):
+    strategy: str = Field(default="", max_length=600)
+    topics: list[Note] = Field(default_factory=list, max_length=8)
+    ideas: list[Note] = Field(default_factory=list, max_length=10)
+    scenes: list[Note] = Field(default_factory=list, max_length=10)
+
+
 class LineIntent(BaseModel):
     name: Short
     stops: list[StopIntent] = Field(min_length=2, max_length=8)
@@ -57,6 +72,13 @@ class LineIntent(BaseModel):
     depart_at: AwareDatetime | None = None
     avoid_highways: bool = False
     max_travel_minutes: int | None = Field(default=None, ge=1, le=2880)
+    option: str = Field(default="", max_length=80)
+    day: int | None = Field(default=None, ge=1, le=99)
+    goal: str = Field(default="", max_length=240)
+    energy_note: str = Field(default="", max_length=200)
+    road_note: str = Field(default="", max_length=240)
+    stated_distance: str = Field(default="", max_length=60)
+    venue: Venue | None = None
 
 
 class TripIntent(BaseModel):
@@ -69,13 +91,20 @@ class TripIntent(BaseModel):
     search_terms: list[Short] = Field(default_factory=list, max_length=3)
     open_ended: bool = False
     swap_network: Literal["nio", "all"] = "all"
+    compare: bool = False
+    min_temperature_c: float | None = Field(default=None, ge=-90, le=60)
+    campaign: Campaign | None = None
 
 
 class Decision(BaseModel):
     route: int = Field(ge=1, le=6)
     advice: Note
     source_ids: list[int] = Field(default_factory=list, max_length=8)
+    venue_clue: str = Field(default="", max_length=200)
 
 
 class DecisionSet(BaseModel):
     decisions: list[Decision] = Field(max_length=6)
+    preferred_route: int | None = Field(default=None, ge=1, le=6)
+    tradeoff: str = Field(default="", max_length=360)
+    switch_if: str = Field(default="", max_length=240)
