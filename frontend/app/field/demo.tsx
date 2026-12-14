@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
-import { FieldDesk, RouteMark } from "./desk";
+import { FieldDesk } from "./desk";
+import { Wordmark } from "../navigation";
 import { active, type Project } from "../types";
 import { applyBackup, buildProject, cases, simulate } from "./demo-data";
 import { profiles } from "./model";
@@ -34,7 +35,7 @@ function Demo() {
     </> : !incident ? <>
       <div className="rb-kicker"><i/> 现场推演　01 / 03</div>
       <h2>{["如果大雪封了进山路？","如果夜景机位临时取消？","如果草场临时关闭？"][index]}</h2>
-      <p>载入模拟通知，查看受影响的安排，保留已锁定的时间。</p>
+      <p>查看哪些行程受影响，再决定是否启用备选。</p>
       <button className="rb-cta" onClick={() => update(simulate(project,c))}>模拟{c.incident} <span>→</span></button>
     </> : !changed ? <>
       <div className="rb-kicker"><i/> 影响研判　02 / 03</div>
@@ -52,23 +53,16 @@ function Demo() {
   </section>;
   return <div className="rb-demo">
     <header className="rb-header"><div>
-      <div className="rb-wordmark"><RouteMark/>Routebook <b>Ops</b></div>
-      <div className="rb-head-links"><span>交互演练 · 使用模拟数据</span>
-        <a href={repository} target="_blank" rel="noreferrer">☆ GitHub ↗</a>
+      <Wordmark/>
+      <div className="rb-head-links">
+        <a href={repository+"#quickstart"} target="_blank" rel="noreferrer">安装说明</a>
+        <a href={plannerUrl} target="_blank" rel="noreferrer">本机完整版</a>
+        <a href={repository} target="_blank" rel="noreferrer">GitHub ↗</a>
       </div>
     </div></header>
     <main>
-      <section className="rb-live-link" aria-label="使用真实路线规划">
-        <div><strong>要规划自己的路线？</strong>
-          <p>本机完整版支持文档上传、Kimi 决策与搜索、高德算路、换电站和途经点天气。下方为模拟演练。</p>
-        </div>
-        <div className="rb-tools">
-          <a href={repository+"#quickstart"} target="_blank" rel="noreferrer">安装说明</a>
-          <a className="rb-full-link" href={plannerUrl} target="_blank" rel="noreferrer">打开本机完整版 ↗</a>
-        </div>
-      </section>
       <div className="rb-project">
-        <div><div className="rb-brow">FIELD OPERATIONS <b>/</b> {c.region}</div><h2>{project.name}</h2></div>
+        <div><div className="rb-brow">模拟演练 <b>/</b> {c.region}</div><h2>{project.name}</h2></div>
         <nav aria-label="演练场景">{cases.map((item,i) => <button key={item.key} aria-pressed={index === i}
           onClick={() => {if (i !== index) {setIndex(i); setTeam(0); setConfirmed(false); setReset(false);}}}>{profiles[item.key].name}</button>)}</nav>
       </div>
@@ -83,7 +77,7 @@ function Demo() {
           update({...project, routes: project.routes.map((r,i) => i === team ? {...r, field: {...board, revision:board.revision+1}} : r)});
           return true;
         }}/>
-      <footer><span>离线演练 · 刷新即重置 · 路线仅作示意</span><a href={repository+"#quickstart"} target="_blank" rel="noreferrer">在本地用文档和高德规划真实路线 ↗</a></footer>
+      <footer><span>模拟数据 · 刷新后重置</span><a href={repository+"#quickstart"} target="_blank" rel="noreferrer">在本地用文档和高德规划真实路线 ↗</a></footer>
     </main>
   </div>;
 }

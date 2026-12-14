@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, message } from "../types";
+import { Icon } from "../icons";
+import { SiteBar } from "../navigation";
 import "./book.css";
 
 type Frame = { image: string; caption: string; source: string };
@@ -75,22 +77,31 @@ export default function BookPage() {
   }, []);
 
   return <main className="book-shell">
-    <header className="book-toolbar">
-      <a href="/">路书助手</a>
-      <button type="button" className="button" disabled={busy} onClick={generate}>
-        {busy ? "正在生成…" : "重新生成"}
-      </button>
-      <button type="button" className="button primary" disabled={busy || !book} onClick={() => book && download(book)}>
-        下载 Word
-      </button>
-    </header>
+    <SiteBar>
+        <button type="button" className="reader-action regenerate" disabled={busy} onClick={generate}
+          title="使用已有的天气和补能记录重新生成。如需新数据，请先在规划页或运营台刷新。"
+          aria-label="重新生成">
+          <Icon name="refresh" size={17}/><span>{busy ? "正在生成…" : "重新生成"}</span>
+        </button>
+        <button type="button" className="reader-action solid" disabled={busy || !book} onClick={() => book && download(book)}>
+          <Icon name="download" size={16}/>下载 Word
+        </button>
+    </SiteBar>
     {error && <p role="alert" className="book-status">{error}{book && " 当前显示上次生成的版本。"}</p>}
     {!book && busy && <p className="book-status" role="status">正在整理路线快照、逐日行程和决策依据…</p>}
     {book && <div className="book-spread">
-      <nav aria-label="路书目录">
-        <strong>项目路书</strong>
-        {book.sections.map((s,i) => <a key={i} href={"#chapter-"+i}>{s.heading}</a>)}
-        <small>沿用已获取的天气与补能记录。如需新数据，先在原页面刷新监测，再重新生成。</small>
+      <select className="book-jump" aria-label="跳至章节" value="" onChange={event => {
+        if (event.target.value) window.location.hash = event.target.value;
+      }}>
+        <option value="" disabled>路书目录</option>
+        {book.sections.map((section, i) => <option key={i} value={"chapter-"+i}>{section.heading}</option>)}
+      </select>
+      <nav className="book-contents" aria-label="路书目录">
+        <strong>路书目录</strong>
+        {book.sections.map((section, i) => <a key={i} href={"#chapter-"+i}>
+          {section.heading.replace(/^[一二三四五六七八九十]+、/, "")}
+        </a>)}
+        <small>重新生成沿用上次查询的天气和补能信息。需要最新数据时，请先在规划页或运营台刷新。</small>
       </nav>
       <article>
         <h1>{book.title}</h1><p className="book-note">{book.stamp}</p>
@@ -103,9 +114,9 @@ export default function BookPage() {
         </section>)}
       </article>
     </div>}
-    <dialog ref={dialog} aria-label="查看大图" onClick={() => dialog.current?.close()}>
+    <dialog ref={dialog} className="image-viewer" aria-label="查看大图" onClick={() => dialog.current?.close()}>
       {picture && <img src={picture.image} alt={picture.caption} />}
-      <button type="button" className="button">关闭</button>
+      <div><span>{picture?.caption}</span><button type="button" className="plain-icon" aria-label="关闭"><Icon name="close"/></button></div>
     </dialog>
   </main>;
 }

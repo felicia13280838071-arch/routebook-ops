@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { RouteMetrics, RouteSnapshot } from "./route-view";
-import { RouteMark } from "./field/desk";
+import { Icon } from "./icons";
+import { SiteBar } from "./navigation";
 import { AlongRoute } from "./conditions";
 import type { RouteConditions } from "./types";
 import { active, api, formatDistance, formatTime, formatTravelTime, message, type PlanningSource, type Route } from "./types";
@@ -173,7 +174,7 @@ function PlanReply({ plan }: { plan: Plan }) {
     {plan.draft_id && <div className="agent-save">
       <a className="agent-submit" target="_blank" rel="noreferrer"
         href={`/book?${saved ? "project=" + encodeURIComponent(saved) : "draft=" + encodeURIComponent(plan.draft_id)}`}>
-        {routes.length > 1 ? "路线比选与执行路书" : "决策依据与执行路书"} ↗
+        <Icon name="book" size={17}/>{routes.length > 1 ? "路线比选与执行路书" : "决策依据与执行路书"}<Icon name="arrow" size={15}/>
       </a>
     </div>}
     {routes.map(route => <RouteCard key={route.id} route={route} draftId={plan.draft_id}
@@ -240,7 +241,15 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (pending) tail.current?.scrollIntoView({ block: "nearest" });
+    const area = input.current;
+    if (area) {
+      area.style.height = "auto";
+      area.style.height = area.scrollHeight + "px";
+    }
+  }, [prompt, pending]);
+
+  useEffect(() => {
+    if (pending) tail.current?.scrollIntoView({ block: "end" });
   }, [pending]);
 
   function clearFile() {
@@ -321,21 +330,16 @@ export default function Home() {
   }
 
   return <div className="planner-shell">
-    <header className="agent-header">
-      <a href="/" className="agent-brand">
-        <RouteMark/> Routebook Ops
-      </a>
-      <nav aria-label="路书导航">
-        {conversation.length > 0 && <button className="agent-text-button" type="button" onClick={reset} disabled={!!pending}>新对话</button>}
-        {!started && <a className="agent-nav-link" href="/demo.html" target="_blank" rel="noreferrer">模拟演练</a>}
-        <a className="agent-nav-link" href="/workspace">运营台 <span aria-hidden="true">↗</span></a>
-      </nav>
-    </header>
+    <SiteBar>
+      {started ? <button type="button" className="reader-action" onClick={reset} disabled={!!pending}>新建规划</button> :
+        <a className="reader-action" aria-current="page" href="/">路线规划</a>}
+      <a className="reader-action" href="/workspace">运营台</a>
+      <a className="reader-action" href="/demo.html" target="_blank" rel="noreferrer">模拟演练</a>
+    </SiteBar>
     <main className={`agent-main${started ? " agent-started" : ""}`}>
       {!started && <div className="agent-intro">
         <h1>规划一份路书</h1>
-        <p>上传立项文档，或描述地点、时间和团队分工。</p>
-        <div className="agent-trace">{services}</div>
+        <p>比较路线、天气和补能条件，生成可编辑的 Word 路书。</p>
       </div>}
       {started && <div className="agent-conversation">
         {conversation.map((turn, index) => <div className="agent-exchange" key={index}>
@@ -358,8 +362,8 @@ export default function Home() {
         {error && <p className="agent-error" role="alert">{error}</p>}
         <form className="agent-composer" onSubmit={submit}>
           <textarea
-            ref={input} aria-label="路线规划需求" value={pending ? "" : prompt} maxLength={12000} rows={3}
-            placeholder={conversation.length ? "补充地点、调整行程或提出新的规划要求…" : "输入你的路线规划需求…"}
+            ref={input} aria-label="路线规划需求" value={pending ? "" : prompt} maxLength={12000} rows={1}
+            placeholder={conversation.length ? "继续补充或调整行程" : "写下出发地、目的地、时间和其他要求，或上传立项文档…"}
             disabled={!!pending}
             onChange={event => { setPrompt(event.currentTarget.value); setExample(false); setError(""); }}
             onKeyDown={event => {
@@ -391,20 +395,23 @@ export default function Home() {
           </section>}
           <div className="agent-compose-actions">
             <input ref={filePicker} type="file" accept=".docx,.pdf" onChange={pick} hidden />
-            <button type="button" className="agent-secondary" onClick={() => filePicker.current?.click()} disabled={!!pending}
-              title={ATTACHMENT_HELP}>
-              <span className="agent-add" aria-hidden="true">+</span> {file ? "更换文档" : "上传文档"}
+            <button type="button" className="attach" onClick={() => filePicker.current?.click()} disabled={!!pending}
+              title={ATTACHMENT_HELP} aria-describedby="upload-hint">
+              <Icon name="clip" size={18}/>{file ? "更换文档" : "上传文档"}
             </button>
-            {pending ? <button type="button" className="agent-secondary" onClick={() => requestInFlight.current?.abort()}>停止等待</button> :
-              <button className="agent-submit" type="submit" disabled={extracting || (!prompt.trim() && !documentText.trim())}>
-                开始规划 <span aria-hidden="true">↑</span>
+            <label className="search-toggle">
+              <input type="checkbox" aria-label="联网搜索公开资料" checked={webSearch} disabled={!!pending}
+                onChange={event => setWebSearch(event.target.checked)}/>联网搜索
+            </label>
+            {pending ? <button type="button" className="agent-send" onClick={() => requestInFlight.current?.abort()}>停止等待</button> :
+              <button type="submit" className="agent-send" disabled={extracting || (!prompt.trim() && !documentText.trim())}>
+                {conversation.length ? "更新路书" : "生成路书"}<Icon name="arrow" size={17}/>
               </button>}
           </div>
         </form>
         <div className="agent-compose-meta">
-          <span>{file && !pending ? "开始规划后发送预览正文和需求，高德接收地点。" : ATTACHMENT_HELP}</span>
-          <label className="agent-search-toggle"><input type="checkbox" checked={webSearch} disabled={!!pending}
-            onChange={event => setWebSearch(event.target.checked)}/>联网搜索公开资料</label>
+          <span id="upload-hint">{file && !pending ? "提交后，模型将收到预览正文和需求，高德将收到地点。" : ATTACHMENT_HELP}</span>
+          <span role="status">{services}</span>
           {sample && <button className="agent-text-button" type="button" disabled={!!pending} onClick={() => {
             setPrompt(sample); clearFile(); setError(""); setExample(true); input.current?.focus();
           }}>填入测试示例</button>}

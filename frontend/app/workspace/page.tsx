@@ -5,15 +5,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { type DialogState, ProjectDialog } from "../dialogs";
 import { HistoryView, KnowledgeView, MonitorView } from "../panels";
 import { RouteView, RouteSnapshot } from "../route-view";
-import { FieldDesk, RouteMark } from "../field/desk";
+import { FieldDesk } from "../field/desk";
+import { Icon, type IconName } from "../icons";
+import { Wordmark } from "../navigation";
 import { active, api, message, type Project, type ProjectSummary, type Surface } from "../types";
 
-const views: { id: Surface; name: string; icon: string }[] = [
-  { id: "field", name: "现场执行单", icon: "▧" },
-  { id: "route", name: "路书与风景", icon: "⌘" },
-  { id: "monitor", name: "风险监测", icon: "◉" },
-  { id: "knowledge", name: "车辆与手册", icon: "▤" },
-  { id: "history", name: "变更记录", icon: "◷" },
+const views: { id: Surface; name: string; icon: IconName }[] = [
+  { id: "field", name: "现场执行单", icon: "list" },
+  { id: "route", name: "路书与风景", icon: "map" },
+  { id: "monitor", name: "风险监测", icon: "alert" },
+  { id: "knowledge", name: "车辆与手册", icon: "book" },
+  { id: "history", name: "变更记录", icon: "history" },
 ];
 
 export default function Home() {
@@ -121,15 +123,13 @@ export default function Home() {
   return <div className="shell">
     <aside className="sidebar">
       <a className="brand" href="/" aria-label="回到路书助手">
-        <RouteMark/>
-        <div>路书运营台<small>ROUTEBOOK OPS</small></div>
+        <Wordmark/>
       </a>
       <div className="side-label">项目</div>
       <nav className="project-nav" aria-label="切换项目">
         {list.map(item => <button key={item.id} disabled={busy || initial} onClick={() => select(item.id)}
           className={"project-link " + (item.id === project?.id ? "selected" : "")}
           aria-current={item.id === project?.id ? "true" : undefined}>
-          <span className="project-initial">{item.name.slice(0, 1)}</span>
           <span><strong>{item.name}</strong><small>{item.region}</small></span>
         </button>)}
       </nav>
@@ -139,7 +139,7 @@ export default function Home() {
           onClick={() => { setError(""); setSurface(view.id); }}
           className={surface === view.id ? "selected" : ""}
           aria-current={surface === view.id ? "page" : undefined}>
-          <span className="nav-icon" aria-hidden="true">{view.icon}</span>
+          <span className="nav-icon" aria-hidden="true"><Icon name={view.icon} size={18}/></span>
           {view.name}
           {view.id === "monitor" && pending > 0 && <span className="nav-count">{pending}</span>}
         </button>)}
@@ -153,8 +153,8 @@ export default function Home() {
             <div className="heading-line"><h1>{project.name}</h1>{project.demo && <span className="pill teal">演练项目</span>}</div>
           </div>
           <div style={{display:"flex", flexWrap:"wrap", gap:8}}>
-            <a className="button" href={`/book?project=${encodeURIComponent(project.id)}`} target="_blank" rel="noreferrer">决策与执行路书 ↗</a>
-            <a className="button primary" href="/">对话规划</a>
+            <a className="button" href={`/book?project=${encodeURIComponent(project.id)}`} target="_blank" rel="noreferrer">决策与执行路书</a>
+            <a className="button primary" href="/">新建规划</a>
           </div>
         </header>
         {error && !dialog && <p className="form-error global-error" role="alert">{error}</p>}

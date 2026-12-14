@@ -26,7 +26,7 @@ const html = `<!doctype html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <title>Routebook Ops · 现场调度演练</title>
 <meta name="description" content="大雪封路，怎么只调整受影响的车组？用三种场景体验分工、现场变更、报价比较和交接。">
-<style>body{margin:0;background:#f4f6f2}${css.code}</style></head>
+<style>body{margin:0;background:#fff}${css.code}</style></head>
 <body><div id="root"></div><noscript>请启用 JavaScript 体验本地演练。</noscript>
 <!-- ${notices.join("\n")} -->
 <script>${script.replace(/<\/script/gi,"<\\/script")}</script></body></html>`;

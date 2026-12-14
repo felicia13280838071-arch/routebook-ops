@@ -14,6 +14,10 @@ The interface is in Simplified Chinese. The interactive drill uses fictional dat
 
 ## Run the full app locally
 
+Describe the trip or upload a brief, then select **生成路书**. The local app supports side-by-side maps and an editable Word export.
+
+![Local route planner](docs/planner.png)
+
 Recommended tools are Bash, Python 3.14, Node.js 24 and npm 11. First launch installs pinned dependencies and creates a local `.env` only if absent.
 
 ```sh

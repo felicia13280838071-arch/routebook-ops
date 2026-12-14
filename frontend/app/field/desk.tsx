@@ -5,14 +5,6 @@ import { active, formatDistance, formatTime, formatTravelTime, type Project, typ
 import { brief, downloadText, newBoard, profiles, routeRisks, type FieldBoard, type Scenario, type Task } from "./model";
 import { Quotes } from "./quotes";
 
-export function RouteMark() {
-  return <svg className="rb-mark" viewBox="0 0 38 38" aria-hidden="true">
-    <rect width="38" height="38" rx="11" fill="currentColor"/>
-    <path d="m7 25 8-14 6 10 5-7 5 9" fill="none" stroke="#dbfa72" strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round"/>
-    <circle cx="28" cy="27" r="2.2" fill="#fff"/>
-  </svg>;
-}
-
 type Update = (next: FieldBoard) => Promise<boolean>;
 
 function Tasks({ board, save, busy }: {board: FieldBoard; save: Update; busy: boolean}) {
@@ -102,8 +94,10 @@ export function FieldDesk({project, route, save, busy, control, snapshot, goMoni
   const slot = (time: string | null) => formatTime(time).split(" ").at(-1);
   return <div className="rb">
     <section className={"rb-cover" + (!scene ? " rb-no-photo" : "")}>
-      {scene && <img className="rb-photo" src={scene.image} referrerPolicy="no-referrer" alt="" />}
-      <div className="rb-shade"/>
+      {scene && <figure className="rb-scenery">
+        <img className="rb-photo" src={scene.image} referrerPolicy="no-referrer" alt={scene.name} />
+        <a className="rb-credit" href={scene.source} rel="noreferrer" target="_blank">参考图 · {scene.credit} ↗</a>
+      </figure>}
       <div className="rb-cover-info">
         <div className="rb-kicker"><span className="rb-v">V{plan.number}</span>{route.label}　/　{route.group}　·　{plan.window}</div>
         <h1>{plan.title}</h1>
@@ -114,7 +108,6 @@ export function FieldDesk({project, route, save, busy, control, snapshot, goMoni
           {vehicle && <div><span>当前用车</span><strong>{vehicle.name}</strong></div>}
         </div>
       </div>
-      {scene && <a className="rb-credit" href={scene.source} rel="noreferrer" target="_blank">参考图 · {scene.credit} ↗</a>}
     </section>
     <div className="rb-bar">
       <div className="rb-bar-tabs" aria-label="执行单内容">{([["timeline","行程安排"],["quotes","费用核价"],["changes","版本记录"]] as const).map(([key,name]) =>
