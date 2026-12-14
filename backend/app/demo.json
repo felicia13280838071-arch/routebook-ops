@@ -1,0 +1,426 @@
+[
+  {
+    "id": "ili",
+    "name": "伊犁冰雪季",
+    "region": "新疆 · 伊宁",
+    "demo": true,
+    "routes": [
+      {
+        "id": "sayram",
+        "label": "A线",
+        "group": "上海组",
+        "vehicle_id": "ili-a",
+        "versions": [
+          {
+            "number": 1,
+            "title": "伊宁 → 赛里木湖",
+            "window": "12月5日–7日",
+            "destination": "赛里木湖",
+            "created_at": "2026-12-04T18:00:00+08:00",
+            "reason": "导入演练路书",
+            "distance_m": 145000,
+            "duration_s": 9420,
+            "shape": [],
+            "waypoints": [
+              "伊宁集结点",
+              "清水河",
+              "果子沟",
+              "赛里木湖东门"
+            ],
+            "segments": [
+              {
+                "kind": "车辆运输",
+                "name": "上海车辆 → 伊宁交接",
+                "detail": "独立跟进运输，抵达后验车与装备确认",
+                "starts_at": "2026-12-04T08:00:00+08:00",
+                "ends_at": "2026-12-05T11:00:00+08:00",
+                "locked": true
+              },
+              {
+                "kind": "抵达",
+                "name": "上海 → 伊宁",
+                "detail": "人员抵达与接驳安排（演练）",
+                "starts_at": "2026-12-05T13:00:00+08:00",
+                "ends_at": "2026-12-05T19:00:00+08:00",
+                "locked": true
+              },
+              {
+                "kind": "试驾",
+                "name": "伊宁集结点 → 赛里木湖东门",
+                "detail": "到东门后单独核实环湖、自驾与车辆准入情况。",
+                "starts_at": "2026-12-06T08:30:00+08:00",
+                "ends_at": "2026-12-06T11:07:00+08:00",
+                "roads": [
+                  "G3016 清伊高速",
+                  "G30 果子沟段"
+                ],
+                "direction": "去程",
+                "vehicle_class": "小客车"
+              },
+              {
+                "kind": "拍摄",
+                "name": "赛里木湖外景",
+                "detail": "湖岸静态与雪山远景，入园后核实拍摄点。",
+                "starts_at": "2026-12-06T11:30:00+08:00",
+                "ends_at": "2026-12-06T14:30:00+08:00"
+              },
+              {
+                "kind": "返程",
+                "name": "伊宁返程安排",
+                "detail": "已锁定的返程窗口（演练）",
+                "starts_at": "2026-12-07T14:00:00+08:00",
+                "ends_at": "2026-12-07T20:00:00+08:00",
+                "locked": true
+              }
+            ],
+            "scenery": [
+              {
+                "name": "赛里木湖 · 雪山与冰湖",
+                "caption": "远处雪山与湖岸，保留车外静态和留白镜头。",
+                "image": "/scenery/sayram.jpg",
+                "source": "https://unsplash.com/photos/vs9FCIo9Wtc",
+                "credit": "Yiwen Li · Unsplash",
+                "season": "冬季参考"
+              },
+              {
+                "name": "赛里木湖 · 湖畔",
+                "caption": "湖水、山脊和岸线构图参考，单独确认具体机位许可。",
+                "image": "/scenery/sayram-shore.jpg",
+                "source": "https://unsplash.com/photos/Fl2mqgt5c0U",
+                "credit": "Sammy Wong · Unsplash",
+                "season": "晴天参考"
+              }
+            ],
+            "data_source": "演练路线示意"
+          }
+        ],
+        "alternative": {
+          "title": "伊宁市区静态拍摄",
+          "destination": "伊宁市区",
+          "conditions": "确认市区场地许可、车辆可用状态与拍摄时间后启用。",
+          "window": "12月5日–7日",
+          "waypoints": [
+            "伊宁集结点",
+            "市区拍摄场地"
+          ],
+          "segments": [
+            {
+              "kind": "试驾",
+              "name": "伊宁集结点 → 市区拍摄场地",
+              "detail": "替换进山路段。实际市区道路与现场条件待确认。",
+              "starts_at": "2026-12-06T09:30:00+08:00",
+              "ends_at": "2026-12-06T10:00:00+08:00",
+              "roads": [
+                "伊宁市区道路"
+              ],
+              "direction": "去程",
+              "vehicle_class": "小客车"
+            },
+            {
+              "kind": "拍摄",
+              "name": "市区静态拍摄",
+              "detail": "保留车辆细节、座舱和口播镜头。",
+              "starts_at": "2026-12-06T10:00:00+08:00",
+              "ends_at": "2026-12-06T12:00:00+08:00"
+            }
+          ]
+        }
+      },
+      {
+        "id": "nalati",
+        "label": "B线",
+        "group": "北京组",
+        "vehicle_id": "ili-b",
+        "versions": [
+          {
+            "number": 1,
+            "title": "伊宁 → 那拉提",
+            "window": "12月5日–7日",
+            "destination": "那拉提",
+            "created_at": "2026-12-04T18:00:00+08:00",
+            "reason": "导入演练路书",
+            "distance_m": 234000,
+            "duration_s": 12300,
+            "shape": [],
+            "waypoints": [
+              "伊宁集结点",
+              "墩麻扎",
+              "那拉提游客中心"
+            ],
+            "segments": [
+              {
+                "kind": "车辆运输",
+                "name": "北京车辆 → 伊宁交接",
+                "detail": "独立跟进运输，抵达后验车与装备确认",
+                "starts_at": "2026-12-04T08:00:00+08:00",
+                "ends_at": "2026-12-05T11:00:00+08:00",
+                "locked": true
+              },
+              {
+                "kind": "抵达",
+                "name": "北京 → 伊宁",
+                "detail": "人员抵达与接驳安排（演练）",
+                "starts_at": "2026-12-05T13:00:00+08:00",
+                "ends_at": "2026-12-05T19:00:00+08:00",
+                "locked": true
+              },
+              {
+                "kind": "试驾",
+                "name": "伊宁集结点 → 那拉提游客中心",
+                "detail": "景区内外放行状态分别核实。",
+                "starts_at": "2026-12-06T08:00:00+08:00",
+                "ends_at": "2026-12-06T11:25:00+08:00",
+                "roads": [
+                  "S12 伊墩高速",
+                  "墩麻扎—那拉提高等级公路"
+                ],
+                "direction": "去程",
+                "vehicle_class": "小客车"
+              },
+              {
+                "kind": "拍摄",
+                "name": "那拉提草原外景",
+                "detail": "以场方确认的机位和通行范围为准。",
+                "starts_at": "2026-12-06T12:30:00+08:00",
+                "ends_at": "2026-12-06T15:30:00+08:00"
+              },
+              {
+                "kind": "返程",
+                "name": "伊宁返程安排",
+                "detail": "已锁定的返程窗口（演练）",
+                "starts_at": "2026-12-07T14:00:00+08:00",
+                "ends_at": "2026-12-07T20:00:00+08:00",
+                "locked": true
+              }
+            ],
+            "scenery": [
+              {
+                "name": "那拉提 · 草原公路",
+                "caption": "草原坡线和蜿蜒公路。进场时间与雪季通行范围需复核。",
+                "image": "/scenery/nalati.jpg",
+                "source": "https://unsplash.com/photos/wpyI21uYsCY",
+                "credit": "leoon liang · Unsplash",
+                "season": "草原景观参考"
+              }
+            ],
+            "data_source": "演练路线示意"
+          }
+        ],
+        "alternative": null
+      }
+    ],
+    "vehicles": [
+      {
+        "id": "ili-a",
+        "name": "A01 · 试驾车",
+        "model": "示例 SUV · 演练版",
+        "stage": "可用"
+      },
+      {
+        "id": "ili-b",
+        "name": "B01 · 试驾车",
+        "model": "示例 SUV · 演练版",
+        "stage": "可用"
+      },
+      {
+        "id": "ili-spare",
+        "name": "S01 · 备用车",
+        "model": "示例 SUV · 演练版",
+        "stage": "备用"
+      }
+    ],
+    "events": [],
+    "manuals": [
+      {
+        "id": "demo-manual",
+        "title": "车辆使用问题演练手册",
+        "model": "示例 SUV · 演练版",
+        "edition": "演练版 1.0",
+        "added_at": "2026-12-04T18:00:00+08:00",
+        "source_url": null,
+        "demo": true,
+        "sections": [
+          {
+            "title": "充电中断与充电提示",
+            "reference": "演练条目 1",
+            "text": "如果充电中断或无法充电，记录仪表或充电桩原文、发生时间、地点、温度、电量和充电设施信息，将记录交给售后核实。"
+          },
+          {
+            "title": "胎压告警与轮胎状态",
+            "reference": "演练条目 2",
+            "text": "记录胎压告警的显示内容、受影响轮位、环境温度和车辆当前状态。轮胎是否可继续使用，以匹配年款的手册和专业人员确认结果为准。"
+          },
+          {
+            "title": "仪表故障告警",
+            "reference": "演练条目 3",
+            "text": "保存告警原文和出现条件。由车队负责人联络售后，登记车组与地点。在车辆确认可用之前，将其标记为待检查。"
+          }
+        ]
+      }
+    ],
+    "monitor": {
+      "enabled": false,
+      "last_scan_at": "2026-12-04T18:00:00+08:00",
+      "next_at": null,
+      "observations": [
+        {
+          "route_id": "sayram",
+          "number": 1,
+          "area": "赛里木湖",
+          "reported_at": "2026-12-04T18:00:00+08:00",
+          "days": [
+            {
+              "date": "2026-12-06",
+              "day": "小雪",
+              "night": "阴",
+              "high": "−3",
+              "low": "−9"
+            }
+          ],
+          "traffic": "历史场景演练，通行状态待核实",
+          "error": ""
+        },
+        {
+          "route_id": "nalati",
+          "number": 1,
+          "area": "那拉提",
+          "reported_at": "2026-12-04T18:00:00+08:00",
+          "days": [
+            {
+              "date": "2026-12-06",
+              "day": "阴",
+              "night": "阴",
+              "high": "−1",
+              "low": "−8"
+            }
+          ],
+          "traffic": "历史场景演练，通行状态待核实",
+          "error": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "songhua",
+    "name": "松花湖试驾",
+    "region": "吉林 · 松花湖",
+    "demo": true,
+    "routes": [
+      {
+        "id": "songhua",
+        "label": "C线",
+        "group": "上海组",
+        "vehicle_id": "song-a",
+        "versions": [
+          {
+            "number": 1,
+            "title": "吉林市 → 松花湖",
+            "window": "12月7日–9日",
+            "destination": "松花湖",
+            "created_at": "2026-12-04T18:00:00+08:00",
+            "reason": "导入演练路书",
+            "distance_m": 32000,
+            "duration_s": 3480,
+            "shape": [],
+            "waypoints": [
+              "吉林市集结点",
+              "度假区接驳点",
+              "松花湖"
+            ],
+            "segments": [
+              {
+                "kind": "车辆运输",
+                "name": "上海车辆 → 吉林市交接",
+                "detail": "独立跟进运输，抵达后验车与装备确认",
+                "starts_at": "2026-12-06T08:00:00+08:00",
+                "ends_at": "2026-12-07T11:00:00+08:00",
+                "locked": true
+              },
+              {
+                "kind": "抵达",
+                "name": "上海 → 吉林市",
+                "detail": "人员抵达与接驳安排（演练）",
+                "starts_at": "2026-12-07T13:00:00+08:00",
+                "ends_at": "2026-12-07T19:00:00+08:00",
+                "locked": true
+              },
+              {
+                "kind": "试驾",
+                "name": "吉林市集结点 → 松花湖",
+                "detail": "发车前核实进场道路和场地准入。",
+                "starts_at": "2026-12-08T09:00:00+08:00",
+                "ends_at": "2026-12-08T09:58:00+08:00",
+                "roads": [
+                  "吉林市至松花湖连接道路"
+                ],
+                "direction": "去程",
+                "vehicle_class": "小客车"
+              },
+              {
+                "kind": "拍摄",
+                "name": "松花湖试驾内容拍摄",
+                "detail": "分开记录试驾道路与封闭场地状态。",
+                "starts_at": "2026-12-08T10:30:00+08:00",
+                "ends_at": "2026-12-08T14:00:00+08:00"
+              }
+            ],
+            "scenery": [
+              {
+                "name": "吉林市 · 江畔夜景",
+                "caption": "吉林市集结阶段的夜景参考。",
+                "source": "https://unsplash.com/photos/MA7y4_80D2M",
+                "image": "/scenery/jilin.jpg",
+                "credit": "Hyory Liu · Unsplash",
+                "season": "夜景参考"
+              },
+              {
+                "name": "吉林 · 松花湖",
+                "caption": "水面和层叠山林可用作远景构图参考。",
+                "image": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Songhuahu.JPG",
+                "source": "https://commons.wikimedia.org/wiki/File:Songhuahu.JPG",
+                "credit": "Shizhao · CC BY-SA 3.0",
+                "season": "夏季参考"
+              }
+            ],
+            "data_source": "演练路线示意"
+          }
+        ],
+        "alternative": null
+      }
+    ],
+    "vehicles": [
+      {
+        "id": "song-a",
+        "name": "C01 · 试驾车",
+        "model": "示例 SUV · 演练版",
+        "stage": "可用"
+      }
+    ],
+    "events": [],
+    "manuals": [],
+    "monitor": {
+      "enabled": false,
+      "last_scan_at": "2026-12-04T18:00:00+08:00",
+      "next_at": null,
+      "observations": [
+        {
+          "route_id": "songhua",
+          "number": 1,
+          "area": "松花湖",
+          "reported_at": "2026-12-04T18:00:00+08:00",
+          "days": [
+            {
+              "date": "2026-12-08",
+              "day": "多云",
+              "night": "阴",
+              "high": "−4",
+              "low": "−12"
+            }
+          ],
+          "traffic": "历史场景演练，通行状态待核实",
+          "error": ""
+        }
+      ]
+    }
+  }
+]

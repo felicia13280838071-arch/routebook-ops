@@ -1,0 +1,5 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+docs/index.html linguist-generated=true -diff
+*.jpg binary
+*.sh text eol=lf

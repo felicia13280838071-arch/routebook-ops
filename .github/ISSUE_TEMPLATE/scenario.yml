@@ -1,0 +1,27 @@
+name: 提交现场场景
+description: 用一个脱敏的现场例子描述希望解决的问题
+title: "[场景] "
+body:
+  - type: markdown
+    attributes:
+      value: 公开讨论请使用虚构地名或代号。请勿上传内部文档、个人资料、密钥、合同、真实车牌或未公开行程。
+  - type: textarea
+    id: situation
+    attributes:
+      label: 哪一组遇到了什么变化？
+      placeholder: 例如两组并行，只有一组的拍摄场地临时取消。
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: 哪些约定需要保留？谁来核实？
+      placeholder: 例如下午的返程接驳不能改，制片负责确认室内机位。
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: 接班同事需要从执行单读到什么？
+    validations:
+      required: true
