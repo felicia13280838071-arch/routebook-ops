@@ -49,6 +49,7 @@ flowchart LR
 - 安装完整依赖后运行 `bash scripts/dev-local.sh` 可直接重新构建并启动。修改 `.env` 后需重启。端口冲突时可用 `ROUTEBOOK_UI_PORT=3010 ROUTEBOOK_API_PORT=8010 bash scripts/start.sh`。
 - 在默认端口打开 [API 说明](http://127.0.0.1:8000/docs) 和 [服务配置状态](http://127.0.0.1:8000/api/health)。配置状态只能确认是否已填密钥。遇到拒绝访问时检查账户权限、模型名、额度与高德 Web 服务权限。网页搜索可单独关闭。
 - 只构建前端可用 `npm --prefix frontend run build`。发布单文件演练前，在根目录执行 `node frontend/scripts/build-demo.mjs --release`，由相同组件生成 `docs/index.html`。单文件演练的事件和备选是预设剧本，真实的事件匹配由后端完成。
+- [在线演练](https://felicia13280838071-arch.github.io/routebook-ops/) 的发布源是独立的 `gh-pages` 分支，根目录仅有 `index.html` 和 `.nojekyll`。更新演练时，需将生成的 `docs/index.html` 同步到该分支根目录的 `index.html`，再发布分支。请保留两个分支的独立历史。
 - 团队共用前还需身份认证、项目权限、数据留存管理、备份和审计，并确认外部服务适合承载所用信息。请勿将本机服务直接映射到公网。
 
 ## 外部接口参考

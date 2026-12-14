@@ -1,4 +1,4 @@
-![Routebook Ops · 从立项文档到现场执行单](docs/cover.jpg)
+[![Routebook Ops · 点击开始现场演练](docs/cover.jpg)](https://felicia13280838071-arch.github.io/routebook-ops/)
 
 # Routebook Ops · 路书运营台
 
@@ -6,11 +6,11 @@
 
 **Routebook Ops** 把文档规划、高德路线和现场交接放在一个工作台。适合试驾活动、外景拍摄和团队考察。中文界面，完整服务在本机运行。
 
-[**下载交互演练**](https://github.com/felicia13280838071-arch/routebook-ops/raw/refs/heads/main/docs/index.html)　·　[本地启动](#quickstart)　·　[场景手册](docs/playbook.md)　·　[架构与数据流](docs/architecture.md)　·　[English](README.en.md)
+[**▶ 在线演练 · 无需登录或密钥**](https://felicia13280838071-arch.github.io/routebook-ops/)　·　[下载离线版](https://github.com/felicia13280838071-arch/routebook-ops/raw/refs/heads/main/docs/index.html)　·　[本地启动](#quickstart)　·　[场景手册](docs/playbook.md)　·　[架构与数据流](docs/architecture.md)　·　[English](README.en.md)
 
 ## 用一次封路演练了解产品
 
-下载并用浏览器打开 [docs/index.html](docs/index.html)。没有安装步骤，无需密钥。若浏览器打开源码，请在文件页选择 **Download raw file** 并保存为 HTML。演练使用模拟数据，刷新后重置。
+直接[打开在线演练](https://felicia13280838071-arch.github.io/routebook-ops/)，或将 [docs/index.html](docs/index.html) 下载到电脑后离线打开。两个版本都使用模拟数据，刷新后重置。需要上传文档和规划真实路线时，请[启动完整版](#quickstart)。
 
 1. 在「冬季试驾」选 A 线，点击「模拟果子沟临时封路」。切到 B 线查看为什么北京组仍可按原计划走。
 2. 切回 A 线，核对备选条件并勾选确认。应用后 A 线变为 V2，保留早上的车辆交接和晚上的还车约定。B 线仍为 V1。
@@ -72,6 +72,5 @@ bash scripts/start.sh --demo
 - 松花湖 · [Shizhao](https://commons.wikimedia.org/wiki/File:Songhuahu.JPG)，[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。
 
 页面为适配相框裁切显示照片。
-
 
 代码暂未指定开源许可。图片及第三方依赖沿用各自许可，离线演练内附所打包运行库的许可声明。

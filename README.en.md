@@ -1,12 +1,12 @@
-![Routebook Ops](docs/cover.jpg)
+[![Routebook Ops · Open the interactive demo](docs/cover.jpg)](https://felicia13280838071-arch.github.io/routebook-ops/)
 
 # Routebook Ops
 
 Two crews leave the same town. A snow closure affects only one of them. Which appointments should stay locked, who needs to check the backup location, and what does the next shift receive?
 
-[**Download the interactive drill**](https://github.com/felicia13280838071-arch/routebook-ops/raw/refs/heads/main/docs/index.html) · [中文说明](README.md) · [Design notes in Chinese](docs/architecture.md)
+[**▶ Live demo · no sign-in**](https://felicia13280838071-arch.github.io/routebook-ops/) · [Download for offline use](https://github.com/felicia13280838071-arch/routebook-ops/raw/refs/heads/main/docs/index.html) · [中文说明](README.md) · [Design notes in Chinese](docs/architecture.md)
 
-The interface is in Simplified Chinese. The offline drill uses fictional data and runs entirely in a browser. Open `docs/index.html` locally. No account, API keys or build are required.
+The interface is in Simplified Chinese. The interactive drill uses fictional data and runs entirely in a browser. Try it online or open `docs/index.html` locally. No account, API keys or build are required.
 
 1. Start with **冬季试驾** (winter drive) and A. Trigger **模拟果子沟临时封路**. Switch to B to inspect the unaffected itinerary.
 2. Return to A. Check the confirmation box and apply the backup. A advances to V2, the two handoffs stay locked and B stays on V1.

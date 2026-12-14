@@ -1,6 +1,6 @@
 # 把同一份路书用在三类现场
 
-[返回项目首页](../README.md) · [下载单文件演练](https://github.com/felicia13280838071-arch/routebook-ops/raw/refs/heads/main/docs/index.html)
+[返回项目首页](../README.md) · [在线演练](https://felicia13280838071-arch.github.io/routebook-ops/) · [下载单文件演练](https://github.com/felicia13280838071-arch/routebook-ops/raw/refs/heads/main/docs/index.html)
 
 在演练中可以直接体验下列突发情况。在完整版中，先把示例里的时刻和场地换成自己的计划，再提交需求。公开演练里的里程、时间、通知和备选均为虚构。
 
